@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ATS Resume Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="app-nav">
+    <div class="container-fluid app-shell d-flex align-items-center justify-content-between">
+        <a class="brand-mark" href="{{ url_for('index') }}">
+            <span class="brand-icon"><i data-lucide="scan-search"></i></span>
+            <span>ATS Resume Analyzer</span>
+        </a>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <i data-lucide="sun"></i>
+        </button>
+    </div>
+</nav>
+
+<main class="container-fluid app-shell py-4 py-lg-5">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-stack">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <section class="workspace-grid">
+        <div class="workspace-intro">
+            <p class="eyebrow">Resume to JD comparison</p>
+            <h1>Analyze ATS fit, missing skills, and keyword coverage.</h1>
+            <p class="intro-copy">Upload a PDF resume, paste a job description, and get a scored dashboard with precise improvement areas.</p>
+            <div class="metric-strip">
+                <div>
+                    <strong>100</strong>
+                    <span>ATS score</span>
+                </div>
+                <div>
+                    <strong>3</strong>
+                    <span>Plotly charts</span>
+                </div>
+                <div>
+                    <strong>8 MB</strong>
+                    <span>PDF limit</span>
+                </div>
+            </div>
+        </div>
+
+        <form class="analysis-panel" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data" id="analysisForm">
+            <div class="form-grid">
+                <div class="input-zone">
+                    <label class="form-label" for="resume">Resume PDF</label>
+                    <label class="upload-zone" for="resume" id="uploadZone">
+                        <i data-lucide="file-up"></i>
+                        <span class="upload-title" id="fileName">Choose or drop a PDF resume</span>
+                        <span class="upload-meta" id="fileMeta">PDF only, up to {{ max_file_size_mb }} MB</span>
+                    </label>
+                    <input class="visually-hidden" type="file" id="resume" name="resume" accept=".pdf,application/pdf" required>
+                </div>
+
+                <div class="input-zone">
+                    <div class="d-flex align-items-center justify-content-between gap-3">
+                        <label class="form-label" for="job_description">Job Description</label>
+                        <span class="text-counter" id="jdCounter">0 words</span>
+                    </div>
+                    <textarea class="form-control jd-textarea" id="job_description" name="job_description" rows="15" required placeholder="Paste the full job description here..."></textarea>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="btn btn-primary action-button" type="submit" id="analyzeButton">
+                    <i data-lucide="sparkles"></i>
+                    <span>Analyze Resume</span>
+                </button>
+                <button class="btn btn-outline-secondary" type="reset" id="resetButton">
+                    <i data-lucide="rotate-ccw"></i>
+                    <span>Reset</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resume Analysis Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="app-nav">
+    <div class="container-fluid app-shell d-flex align-items-center justify-content-between">
+        <a class="brand-mark" href="{{ url_for('index') }}">
+            <span class="brand-icon"><i data-lucide="scan-search"></i></span>
+            <span>ATS Resume Analyzer</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('index') }}">
+                <i data-lucide="arrow-left"></i>
+                <span>New Analysis</span>
+            </a>
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+                <i data-lucide="sun"></i>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="container-fluid app-shell py-4 py-lg-5">
+    <section class="results-header">
+        <div>
+            <p class="eyebrow">Dashboard</p>
+            <h1>Resume Analysis Results</h1>
+        </div>
+        <div class="document-stats">
+            <span>{{ analysis.resume_word_count }} resume words</span>
+            <span>{{ analysis.jd_word_count }} JD words</span>
+        </div>
+    </section>
+
+    <section class="score-grid">
+        <div class="score-card">
+            <span class="score-label">ATS Score</span>
+            <strong>{{ analysis.ats_score }}</strong>
+            <span class="score-unit">out of 100</span>
+        </div>
+        <div class="score-card">
+            <span class="score-label">Keyword Match</span>
+            <strong>{{ analysis.keyword_match_score }}%</strong>
+            <span class="score-unit">{{ analysis.matched_keywords|length }} matched</span>
+        </div>
+        <div class="score-card">
+            <span class="score-label">Skills Coverage</span>
+            <strong>{{ analysis.skills_coverage_score }}%</strong>
+            <span class="score-unit">{{ analysis.matched_skills|length }} of {{ analysis.jd_skills|length }}</span>
+        </div>
+        <div class="score-card">
+            <span class="score-label">Missing Skills</span>
+            <strong>{{ analysis.missing_skills|length }}</strong>
+            <span class="score-unit">from JD</span>
+        </div>
+    </section>
+
+    <section class="chart-grid">
+        <div class="chart-panel">
+            <div id="atsGauge" class="chart-box"></div>
+        </div>
+        <div class="chart-panel">
+            <div id="keywordPie" class="chart-box"></div>
+        </div>
+        <div class="chart-panel chart-panel-wide">
+            <div id="skillsBar" class="chart-box"></div>
+        </div>
+    </section>
+
+    <section class="content-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>ATS Checks</h2>
+            </div>
+            <div class="check-list">
+                {% for check in analysis.ats_checks %}
+                    <div class="check-row check-{{ check.status }}">
+                        <span class="check-icon">
+                            {% if check.status == "pass" %}
+                                <i data-lucide="check"></i>
+                            {% elif check.status == "warn" %}
+                                <i data-lucide="alert-triangle"></i>
+                            {% else %}
+                                <i data-lucide="x"></i>
+                            {% endif %}
+                        </span>
+                        <div>
+                            <strong>{{ check.label }}</strong>
+                            <p>{{ check.detail }}</p>
+                        </div>
+                        <span class="check-points">{{ check.points }}/{{ check.max_points }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Missing Skills</h2>
+            </div>
+            {% if analysis.missing_skills %}
+                <div class="badge-cloud">
+                    {% for skill in analysis.missing_skills %}
+                        <span class="skill-badge missing">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No missing JD skills were detected from the built-in skill library.</p>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Resume Strengths</h2>
+            </div>
+            <ul class="insight-list">
+                {% for strength in analysis.resume_strengths %}
+                    <li><i data-lucide="shield-check"></i><span>{{ strength }}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Improvement Suggestions</h2>
+            </div>
+            <div class="suggestion-list">
+                {% for suggestion in analysis.improvement_suggestions %}
+                    <article class="suggestion-item">
+                        <div class="suggestion-meta">
+                            <span class="priority priority-{{ suggestion.priority|lower }}">{{ suggestion.priority }}</span>
+                            <span>{{ suggestion.category }}</span>
+                        </div>
+                        <h3>{{ suggestion.title }}</h3>
+                        <p>{{ suggestion.message }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="panel keyword-panel">
+        <div class="panel-heading">
+            <h2>Keyword Analysis</h2>
+        </div>
+        <div class="keyword-columns">
+            <div>
+                <h3>Matched Keywords</h3>
+                {% if analysis.matched_keywords %}
+                    <div class="badge-cloud">
+                        {% for keyword in analysis.matched_keywords %}
+                            <span class="keyword-badge matched">{{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">No JD keywords matched strongly enough.</p>
+                {% endif %}
+            </div>
+            <div>
+                <h3>Missing Keywords</h3>
+                {% if analysis.missing_keywords %}
+                    <div class="badge-cloud">
+                        {% for keyword in analysis.missing_keywords %}
+                            <span class="keyword-badge missing">{{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">The extracted JD keyword set is fully covered.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    window.resumeAnalyzerCharts = {
+        atsGauge: {{ charts.ats_gauge | safe }},
+        keywordPie: {{ charts.keyword_pie | safe }},
+        skillsBar: {{ charts.skills_bar | safe }}
+    };
+</script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.venv/
+.deps/
+__pycache__/
+*.py[cod]
+server.*.log
+uploads/*
+!uploads/.gitkeep
+.env
+.DS_Store
